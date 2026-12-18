@@ -113,11 +113,13 @@
 <section class="section section-soft">
 <div class="container narrow">
 <div class="form-card">
+<form id="linkCheckForm" novalidate>
 <label for="urlInput">Link to check</label>
-<input id="urlInput" placeholder="Example: https://example.com" type="text"/>
+<input id="urlInput" inputmode="url" spellcheck="false" aria-describedby="urlResult" placeholder="Example: https://example.com" type="text"/>
 <button class="btn btn-primary" id="analyzeUrlBtn">Analyze Link</button>
+</form>
 </div>
-<div class="result-card hidden" id="urlResult"></div>
+<div class="result-card hidden" id="urlResult" aria-live="polite" tabindex="-1"></div>
 </div>
 </section>
 <section class="section">
@@ -159,13 +161,13 @@
 <li><a href="link-kontrolu-en.html">Link &amp; URL Checker</a></li>
 <li><a href="parola-araclari-en.html">Password Tools</a></li>
 <li><a href="site-risk-analizi-en.html">Site Risk Assessment</a></li>
-<li><a href="siber-en.html#hizmetler">Cyber Services</a></li>
+<li><a href="hizmetler-en.html">Cyber Services</a></li>
 </ul>
 </div>
 <div>
 <h4>Contact</h4>
 <p><a href="mailto:iletisim@luminadigitale.com">iletisim@luminadigitale.com</a></p>
-<p><a href="siber-en.html#iletisim">Request Quick Check</a></p>
+<p><a href="iletisim-en.html">Request Quick Check</a></p>
 <p><a href="politikalar-en.html">Policies &amp; Legal</a></p>
 <p><a href="https://www.instagram.com/luminadigitale" rel="noreferrer" target="_blank">Instagram @luminadigitale</a></p>
 </div>
@@ -177,7 +179,7 @@
 </footer>
 <script defer="" src="ui-shell.js"></script>
 <script defer="" src="script.js"></script>
-<script defer="" src="link-tool.js"></script>
+<script defer="" src="link-tool.js?v=20261218-1"></script>
 <a aria-label="Contact via WhatsApp" class="lumina-wa-static" data-lumina-whatsapp-widget="true" href="https://api.whatsapp.com/send?phone=905376431123&amp;text=Merhaba%20Lumina%20ekibi%2C%20bilgi%20almak%20istiyorum." rel="noopener noreferrer" target="_blank">
 <img alt="" decoding="async" height="34" loading="eager" src="assets/icons/whatsapp.svg" width="34"/>
 </a>

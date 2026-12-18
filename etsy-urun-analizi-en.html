@@ -24,7 +24,7 @@
 <meta content="https://luminadigitale.com/assets/images/site-akademi.svg?v=20260310-03" name="twitter:image"/>
 <link href="assets/images/site-akademi.svg?v=20260310-03" rel="icon" type="image/svg+xml"/>
 <link href="site.webmanifest" rel="manifest"/>
-<link href="style.css?v=20261009-05" rel="stylesheet"/>
+<link href="style.css?v=20261218-1" rel="stylesheet"/>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -61,12 +61,12 @@
 <link rel="alternate" hreflang="en" href="https://luminadigitale.com/etsy-urun-analizi-en.html" />
 <link rel="alternate" hreflang="x-default" href="https://luminadigitale.com/etsy-urun-analizi.html" />
 </head>
-<body class="tools-page">
+<body class="tools-page academy-page">
 <noscript><img height="1" src="https://www.facebook.com/tr?id=2945635578979261&amp;ev=PageView&amp;noscript=1" style="display:none" width="1"/></noscript>
 <header class="site-header">
 <div class="container nav">
-<a aria-label="Lumina Lab home page" class="brand" href="araclar-en.html">
-<span class="brand-mark"><img alt="Lumina Academy logo" height="48" src="assets/images/site-akademi.svg?v=20260310-03" width="48"/></span>
+<a aria-label="Lumina Academy home page" class="brand" href="akademi-en.html">
+<span class="brand-mark"><img alt="Lumina Academy logo" height="48" src="assets/images/site-akademi.svg?v=20260310-02" width="48"/></span>
 <span class="brand-copy"><strong>Lumina</strong><span>Academy</span></span>
 </a>
 <button aria-controls="navLinks" aria-expanded="false" aria-label="open menu" class="menu-toggle" id="menuToggle">
@@ -109,7 +109,7 @@
 <section class="section section-soft">
 <div class="container">
 <div class="conversion-tool-shell reveal is-visible">
-<form class="conversion-tool-form" id="etsyManualForm">
+<form class="conversion-tool-form" id="etsyManualForm" novalidate method="post">
 <div class="conversion-tool-badge">Etsy product and store analysis form (manual evaluation)</div>
 <label for="etsyFullName">Name Surname</label>
 <input id="etsyFullName" name="ad_soyad" placeholder="Name Surname" required="" type="text"/>
@@ -146,56 +146,57 @@
 </select>
 <label for="etsyNotes">Additional notes</label>
 <input id="etsyNotes" name="ek_notlar" placeholder="Brief goal, problem and expectation note" type="text"/>
+<p class="tool-form-error" id="etsyManualForm-error" role="alert"></p>
 <button class="btn btn-primary" type="submit">Submit Analysis Request</button>
 </form>
-<div class="conversion-tool-result hidden" id="etsyManualResult"></div>
+<div class="conversion-tool-result hidden" id="etsyManualResult" tabindex="-1" aria-live="polite"></div>
 </div>
 </div>
 </section>
 </main>
-<footer class="site-footer consulting-footer">
-<div class="container footer-grid">
-<div>
-<h3>Lumina Digitale</h3>
-<p>Software, automation, e-commerce and training. Delivering measurable digital value since 2024.</p>
-</div>
-<div>
-<h4>Lumina Ecosystem</h4>
-<ul>
-<li><a href="index-en.html"><strong>Lumina Consulting</strong> — Web, Mobile &amp; E-Commerce</a></li>
-<li><a href="siber-en.html"><strong>Lumina Cyber</strong> — Fraud &amp; Risk Checks</a></li>
-<li><a href="akademi-en.html"><strong>Lumina Academy</strong> — Practical Training</a></li>
-<li><a href="danismanlik-hizmetleri-en.html">Consulting Services</a></li>
-<li><a href="araclar-en.html">Free Digital Tools</a></li>
-</ul>
-</div>
-<div>
-<h4>Explore</h4>
-<ul>
-<li><a href="index-en.html">Home</a></li>
-<li><a href="danismanlik-hizmetleri-en.html">Services</a></li>
-<li><a href="referanslar-en.html">Our Work</a></li>
-<li><a href="blog-en.html">Blog Hub</a></li>
-<li><a href="index-en.html#iletisim">Contact</a></li>
-</ul>
-</div>
-<div>
-<h4>Contact</h4>
-<p><a href="mailto:iletisim@luminadigitale.com">iletisim@luminadigitale.com</a></p>
-<p><a href="index-en.html#iletisim">Discuss Your Project</a></p>
-<p><a href="politikalar-en.html">Legal &amp; Compliance</a></p>
-<p><a href="https://www.instagram.com/luminadigitale" rel="noreferrer" target="_blank">Instagram @luminadigitale</a></p>
-</div>
-</div>
-<div class="container footer-bottom">
-<span>Lumina Digitale</span>
-<span>luminadigitale.com</span>
-</div>
-</footer>
+<footer class="site-footer academy-footer">
+    <div class="container footer-grid">
+      <div>
+        <h3>Lumina Academy</h3>
+        <p>Combining Etsy, Shopify, Meta Ads and Google Ads into one connected learning flow. Practical digital education worldwide.</p>
+      </div>
+      <div>
+        <h4>Lumina Ecosystem</h4>
+        <ul>
+          <li><a href="index-en.html"><strong>Lumina Consulting</strong> — Web &amp; E-Commerce</a></li>
+          <li><a href="siber-en.html"><strong>Lumina Cyber</strong> — Fraud &amp; Risk Checks</a></li>
+          <li><a href="akademi-en.html"><strong>Lumina Academy</strong> — Practical Training</a></li>
+          <li><a href="referanslar-en.html">Our Work &amp; Portfolio</a></li>
+          <li><a href="araclar-en.html#egitim">Free Level Test</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="akademi-egitimleri-en.html">Programmes</a></li>
+          <li><a href="#surec">How It Works</a></li>
+          <li><a href="#sss">FAQ</a></li>
+          <li><a href="#iletisim">Training Request</a></li>
+          <li><a href="blog-en.html">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p><a href="#iletisim">Request form</a></p>
+        <p><a href="iletisim-en.html">Contact hub</a></p>
+        <p><a href="politikalar-en.html">Policies &amp; Legal</a></p>
+        <p><a href="https://www.instagram.com/luminadigitale" target="_blank" rel="noreferrer">Instagram</a></p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>Lumina Academy</span>
+      <span>luminadigitale.com</span>
+    </div>
+  </footer>
 <script defer="" src="ui-shell.js"></script>
 <script defer="" src="script.js"></script>
 <script defer="" src="formsubmit-endpoints.js"></script>
-<script defer="" src="tools.js"></script>
+<script defer="" src="tools.js?v=20261218-1"></script>
 <a aria-label="Contact via WhatsApp" class="lumina-wa-static" data-lumina-whatsapp-widget="true" href="https://api.whatsapp.com/send?phone=905376431123&amp;text=Merhaba%20Lumina%20ekibi%2C%20bilgi%20almak%20istiyorum." rel="noopener noreferrer" target="_blank">
 <img alt="" decoding="async" height="34" loading="eager" src="assets/icons/whatsapp.svg" width="34"/>
 </a>

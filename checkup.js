@@ -1,5 +1,6 @@
 const checkupForm = document.getElementById("checkupForm");
 const checkupResult = document.getElementById("checkupResult");
+const checkupEnglish = document.documentElement.lang === "en";
 
 const renderCheckupResult = ({ score = "", levelClass, levelText, paragraphs }) => {
   checkupResult.classList.remove("hidden");
@@ -31,12 +32,24 @@ if (checkupForm && checkupResult) {
     const formData = new FormData(checkupForm);
     const values = Array.from(formData.values());
 
-    if (values.some((value) => value === "")) {
-      renderCheckupResult({
-        levelClass: "level-mid",
-        levelText: "Tum sorulari secin",
-        paragraphs: ["Skor uretmeden once tum sorular icin bir secim yapmaniz gerekiyor."],
-      });
+    const fields = [...checkupForm.querySelectorAll("select")];
+    const status = checkupForm.querySelector(".tool-form-error");
+    status.textContent = "";
+    fields.forEach((field) => {
+      field.removeAttribute("aria-invalid");
+      field.removeAttribute("aria-errormessage");
+    });
+
+    const firstUnanswered = fields.find((field) => !field.value);
+    if (firstUnanswered) {
+      checkupResult.classList.add("hidden");
+      firstUnanswered.after(status);
+      firstUnanswered.setAttribute("aria-invalid", "true");
+      firstUnanswered.setAttribute("aria-errormessage", status.id);
+      status.textContent = checkupEnglish
+        ? "Choose an answer for every question to see your score."
+        : "Puanınızı görmek için her soruda bir seçenek işaretleyin.";
+      firstUnanswered.focus();
       return;
     }
 
@@ -76,5 +89,6 @@ if (checkupForm && checkupResult) {
         "Bu sonuc yon gosterici bir on degerlendirmedir. Daha kapsamli durumlar icin iletisim sayfasindan manuel inceleme talebi gonderebilirsiniz.",
       ],
     });
+    checkupResult.focus();
   });
 }

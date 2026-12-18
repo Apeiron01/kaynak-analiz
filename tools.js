@@ -32,6 +32,10 @@
     initQuickWhatsappIcon();
   }
 })();
+
+(() => {
+const isEnglish = document.documentElement.lang === "en";
+const translate = (tr, en) => isEnglish ? en : tr;
 const formatTry = (value) =>
   new Intl.NumberFormat("tr-TR", {
     style: "currency",
@@ -40,7 +44,7 @@ const formatTry = (value) =>
   }).format(Number.isFinite(value) ? value : 0);
 
 const formatNumber = (value, digits = 1) =>
-  new Intl.NumberFormat("tr-TR", {
+  new Intl.NumberFormat(isEnglish ? "en" : "tr-TR", {
     minimumFractionDigits: 0,
     maximumFractionDigits: digits,
   }).format(Number.isFinite(value) ? value : 0);
@@ -247,42 +251,100 @@ const renderToolLoading = (container, loadingText) => {
   `;
 };
 
-const attachToolAction = (buttonId, resultId, loadingText, handler) => {
-  const button = document.getElementById(buttonId);
-  const result = document.getElementById(resultId);
+const parseWebAddress = (value) => {
+  const address = value.trim();
+  if (!address || /\s|\\/.test(address) || (/^[a-z][a-z\d+.-]*:\/\//i.test(address) && !/^https?:\/\//i.test(address))) {
+    return null;
+  }
 
-  if (!button || !result) {
+  try {
+    const url = new URL(/^https?:\/\//i.test(address) ? address : `https://${address}`);
+    const validHost = url.hostname.includes(".") && !url.hostname.startsWith(".") && !url.hostname.includes("..");
+    return validHost && !url.username && !url.password ? url : null;
+  } catch {
+    return null;
+  }
+};
+
+const showToolError = (form, result, message, field) => {
+  result.classList.add("hidden");
+  result.replaceChildren();
+  toolResultRenderCache.delete(result);
+  const error = form.querySelector(".tool-form-error");
+  const anchor = field || form.querySelector('button[type="submit"]');
+  anchor.insertAdjacentElement(field ? "afterend" : "beforebegin", error);
+  error.textContent = message;
+  if (field) {
+    field.setAttribute("aria-invalid", "true");
+    field.setAttribute("aria-errormessage", `${form.id}-error`);
+    field.focus();
+  }
+};
+
+const validateToolForm = (form, result) => {
+  const error = form.querySelector(".tool-form-error");
+  const fields = [...form.querySelectorAll("input:not([type=hidden]), select")];
+  for (const field of fields) {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-errormessage");
+  }
+  error.textContent = "";
+
+  const invalid = fields.find((field) => !field.validity.valid ||
+    (field.required && !field.value.trim()) ||
+    (field.hasAttribute("data-web-address") && field.value && !parseWebAddress(field.value)));
+  if (!invalid) {
+    return true;
+  }
+
+  const label = invalid.labels[0]?.textContent.trim() || invalid.name;
+  let message = isEnglish ? `Enter a valid value for “${label}”.` : `“${label}” alanına geçerli bir değer girin.`;
+  if (invalid.required && !invalid.value.trim() && !invalid.validity.badInput) {
+    message = isEnglish ? `Complete the “${label}” field.` : `“${label}” alanını doldurun.`;
+  } else if (invalid.hasAttribute("data-web-address")) {
+    message = isEnglish ? "Enter a website address such as example.com." : "ornek.com gibi geçerli bir site adresi girin.";
+  } else if (invalid.validity.rangeUnderflow) {
+    message = isEnglish ? `Enter ${invalid.min} or more for “${label}”.` : `“${label}” alanına ${invalid.min} veya daha büyük bir değer girin.`;
+  } else if (invalid.validity.rangeOverflow) {
+    message = isEnglish ? `Enter ${invalid.max} or less for “${label}”.` : `“${label}” alanına ${invalid.max} veya daha küçük bir değer girin.`;
+  }
+
+  showToolError(form, result, message, invalid);
+  return false;
+};
+
+const attachToolAction = (buttonId, resultId, handler) => {
+  const form = document.getElementById(buttonId)?.form;
+  const result = document.getElementById(resultId);
+  if (!form || !result) {
     return;
   }
 
-  button.addEventListener("click", () => {
-    if (button.dataset.loading === "true") {
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!validateToolForm(form, result)) {
       return;
     }
 
-    button.dataset.loading = "true";
-    button.setAttribute("disabled", "disabled");
-    button.setAttribute("aria-busy", "true");
-
-    renderToolLoading(result, loadingText);
-
-    const delay = Math.floor(Math.random() * 1000) + 2200;
-    window.setTimeout(() => {
-      try {
-        handler(result);
-      } finally {
-        button.dataset.loading = "false";
-        button.removeAttribute("disabled");
-        button.removeAttribute("aria-busy");
+    try {
+      handler(result, (message, fieldId) => showToolError(form, result, message, document.getElementById(fieldId)));
+      if (!result.classList.contains("hidden")) {
+        result.focus();
       }
-    }, delay);
+    } catch (error) {
+      console.error(error);
+      showToolError(form, result, isEnglish ? "The result could not be calculated. Please try again." : "Sonuç hesaplanamadı. Lütfen tekrar deneyin.");
+    }
   });
 };
 
 const calculatorAppCta = {
-  extraCtaText: "Daha fazla hesaplama aracına mı ihtiyacınız var? Marjory uygulamasını indirerek ek hesaplara hızlı ulaşabilirsiniz.",
+  extraCtaText: translate(
+    "Daha fazla hesaplama aracına mı ihtiyacınız var? Marjory uygulamasını indirerek ek hesaplara hızlı ulaşabilirsiniz.",
+    "Download Marjory for more e-commerce calculators."
+  ),
   extraCtaHref: "https://play.google.com/store/apps/details?id=com.marjory.app",
-  extraCtaButtonText: "Uygulamayı İndir",
+  extraCtaButtonText: translate("Uygulamayı indir", "Download the app"),
 };
 
 const calculatorResultIds = new Set([
@@ -432,6 +494,7 @@ const renderToolResult = ({
   visibleItems = [],
   lockedTitle,
   lockedItems = [],
+  publicDetails = false,
   ctaLabel,
   ctaText,
   ctaHref,
@@ -455,6 +518,7 @@ const renderToolResult = ({
     visibleItems,
     lockedTitle,
     lockedItems,
+    publicDetails,
     ctaLabel,
     ctaText,
     ctaHref,
@@ -463,7 +527,7 @@ const renderToolResult = ({
     extraCtaButtonText,
   });
 
-  const safeVisibleItems = visibleItems.length ? visibleItems : ["Bu katmanda ek bir sinyal bulunmuyor."];
+  const safeVisibleItems = visibleItems.length ? visibleItems : [translate("Ek bulgu yok.", "No additional observations.")];
   const showCalculatorAppCta = calculatorResultIds.has(container.id);
   const resolvedExtraCtaHref = extraCtaHref || (showCalculatorAppCta ? calculatorAppCta.extraCtaHref : "");
   const resolvedExtraCtaText = extraCtaText || (showCalculatorAppCta ? calculatorAppCta.extraCtaText : "");
@@ -472,7 +536,7 @@ const renderToolResult = ({
   const safeLockedItems = [...new Set(lockedItems.filter(Boolean))];
   const hasLockedInsights = safeLockedItems.length > 0;
 
-  const isUnlocked = !hasLockedInsights || hasToolLeadAccess(toolId);
+  const isUnlocked = publicDetails || !hasLockedInsights || hasToolLeadAccess(toolId);
 
   const metricsHtml = metrics
     .map(
@@ -531,7 +595,7 @@ const renderToolResult = ({
           ${gateHtml}
           <p class="tool-result-cta-label">${escapeHtml(ctaLabel)}</p>
           <p>${escapeHtml(ctaText)}</p>
-          <a class="btn btn-primary" href="${safeCtaHref}">Inceleme Talebi Olustur</a>
+          <a class="btn btn-primary" href="${safeCtaHref}">${publicDetails ? translate("Hizmeti incele", "Explore the service") : translate("İnceleme talebi oluştur", "Request a review")}</a>
         </div>
       </section>
     </div>
@@ -581,10 +645,6 @@ const getRoasState = () => {
   const feeRate = getNumericValue("roasFees");
   const returnRate = getNumericValue("roasReturns");
   const fixed = getNumericValue("roasFixed");
-
-  if (revenue <= 0 || adSpend <= 0) {
-    return null;
-  }
 
   const returnLoss = revenue * (returnRate / 100);
   const netRevenue = revenue - returnLoss;
@@ -671,25 +731,6 @@ const getRoasState = () => {
 const analyzeRoas = (result) => {
   const state = getRoasState();
 
-  if (!state) {
-    renderToolResult({
-      container: result,
-      summaryLabel: "Durum",
-      summaryValue: "Veri bekleniyor",
-      summaryClass: "is-mid",
-      intro: "En az aylık ciro ve reklam harcaması değerlerini girin. Diğer alanlar sonucu daha doğru hale getirir.",
-      metrics: [],
-      visibleTitle: "Gerekenler",
-      visibleItems: ["Aylık ciro girin.", "Aylık reklam harcaması girin.", "Mümkünse ürün maliyeti ve komisyonu ekleyin."],
-      lockedTitle: "Kilitli içgörüler",
-      lockedItems: ["Başabaş ROAS", "Kanal bazlı ölçekleme kararı", "Kâr sızıntısı analizi"],
-      ctaLabel: "Lumina Danışmanlık",
-      ctaText: "Veri girdikten sonra bu bölüm kârlılık yorumunu açar.",
-      ctaHref: "index.html#iletisim",
-    });
-    return;
-  }
-
   renderToolResult({
     container: result,
     summaryLabel: "Ön karar",
@@ -708,7 +749,8 @@ const analyzeRoas = (result) => {
 };
 
 const getSeoState = () => {
-  const rawDomain = getValue("seoDomain").trim();
+  const address = parseWebAddress(getValue("seoDomain"));
+  const { hostname } = address;
   const loadTime = getNumericValue("seoLoadTime");
   const indexedPages = getNumericValue("seoIndexedPages");
   const brokenPages = getNumericValue("seoBrokenPages");
@@ -717,159 +759,132 @@ const getSeoState = () => {
   const gsc = getValue("seoGsc");
   const https = getValue("seoHttps");
 
-  if (!rawDomain || loadTime <= 0) {
-    return null;
-  }
-
-  let hostname = rawDomain;
-  try {
-    const normalized = /^https?:\/\//i.test(rawDomain) ? rawDomain : `https://${rawDomain}`;
-    hostname = new URL(normalized).hostname;
-  } catch (_error) {
-    hostname = rawDomain.replace(/^https?:\/\//i, "").split("/")[0];
-  }
-
   let score = 100;
   const visibleNotes = [];
   const criticalIssues = [];
-  const hasPath = /https?:\/\/[^/]+\/.+/i.test(rawDomain) || /^[^/]+\/.+/.test(rawDomain);
-  const usesPunycode = hostname.includes("xn--");
-  const indexHealth = indexedPages > 0 ? Math.max(0, 100 - (brokenPages / indexedPages) * 100) : 0;
+  const hasPath = address.pathname !== "/";
+  const usesPunycode = hostname.split(".").some((label) => label.startsWith("xn--"));
 
   if (loadTime > 5) {
     score -= 28;
-    criticalIssues.push("Mobil yuklenme suresi 5 saniyenin ustunde. Bu durum hem siralama hem donusum tarafini zorluyor.");
+    criticalIssues.push(translate("Mobil yükleme 5 saniyeyi aşıyor. Yavaş sayfa şablonlarını önceliklendirin.", "Mobile load time exceeds 5 seconds. Prioritize slow page templates."));
   } else if (loadTime > 3.5) {
     score -= 14;
-    visibleNotes.push("Mobil hız iyileştirmeye açık. 3.5 saniye üstü kullanıcı kaybını artırır.");
+    visibleNotes.push(translate("Mobil yükleme 3,5 saniyeyi aşıyor. En ağır görselleri ve betikleri kontrol edin.", "Mobile load time exceeds 3.5 seconds. Review the heaviest images and scripts."));
   } else {
-    visibleNotes.push("Mobil hız temel eşik içinde görünüyor.");
+    visibleNotes.push(translate("Mobil yükleme 3,5 saniyenin altında veya bu eşikte.", "Mobile load time is 3.5 seconds or less."));
   }
 
   if (indexedPages < 10) {
     score -= 16;
-    criticalIssues.push("İndeksli sayfa görünürlüğü zayıf. İçerik ve teknik keşif akışı yeniden ele alınmalı.");
+    criticalIssues.push(translate("On sayfadan azı indekste. Bu sayıyı dizine girmesini beklediğiniz sayfalarla karşılaştırın.", "Fewer than ten pages are indexed. Compare this count with the pages you expect Google to index."));
   } else {
-    visibleNotes.push(`İndeks tarafında en az ${formatNumber(indexedPages, 0)} sayfalık görünürlük sinyali var.`);
+    visibleNotes.push(translate(`Girilen indeksli sayfa sayısı ${formatNumber(indexedPages, 0)}.`, `Reported indexed pages: ${formatNumber(indexedPages, 0)}.`));
   }
 
   if (brokenPages > 5) {
     score -= 16;
-    criticalIssues.push("Kırık sayfa veya hata sayısı yüksek. Tarama bütçesi ve güven sinyali bu noktada zayıflar.");
+    criticalIssues.push(translate("Beşten fazla hatalı adres var. Önce ziyaretçi alan sayfalardaki ve site içi bağlantılardaki hataları çözün.", "More than five URLs return errors. Start with pages that receive visits and errors linked from your site."));
   } else if (brokenPages > 0) {
     score -= 8;
-    visibleNotes.push("Birkaç hata sayfası tespit edildi. Kullanıcı akışı ve yönlendirme kontrolü gerekli.");
+    visibleNotes.push(translate("Girilen hata adreslerini gözden geçirin. Dahili bağlantıları doğru hedeflere yöneltin.", "Review the URLs counted as errors. Point internal links to the right destinations."));
   }
 
   if (titleCoverage < 70) {
     score -= 18;
-    criticalIssues.push("Başlık ve meta kapsama oranı düşük. Arama görünürlüğü sistematik biçimde kaçıyor.");
+    criticalIssues.push(translate("Başlık ve açıklama kapsaması %70’in altında. Önce önemli açılış sayfalarını tamamlayın.", "Title and description coverage is below 70%. Start with your main landing pages."));
   } else if (titleCoverage < 90) {
     score -= 8;
-    visibleNotes.push("Başlık ve meta kapsama orta seviyede. Şablon düzeni toparlanırsa hızlı kazanım gelir.");
+    visibleNotes.push(translate("Başlık ve açıklama kapsaması %70–90 arasında. Eksikleri şablon bazında kontrol edin.", "Title and description coverage is between 70% and 90%. Review gaps by template."));
   } else {
-    visibleNotes.push("Başlık ve meta kapsama güçlü görünüyor.");
+    visibleNotes.push(translate("Başlık ve açıklama kapsaması en az %90.", "Title and description coverage is at least 90%."));
   }
 
   if (schema === "none") {
     score -= 10;
-    criticalIssues.push("Schema kullanımı yok. SERP görünürlüğü için yapısal veri katmanı eksik.");
+    criticalIssues.push(translate("Yapısal veri kullanılmıyor. Uygun sayfa türleri için desteklenen işaretlemeleri değerlendirin.", "No structured data was reported. Review the markup available for your page types."));
   } else if (schema === "partial") {
     score -= 4;
-    visibleNotes.push("Schema kısmi. Kritik sayfalarda genişletme alanı var.");
+    visibleNotes.push(translate("Yapısal veri kısmi. Önemli şablonlardaki işaretlemeyi test edin.", "Structured data is partial. Test markup on your main templates."));
   }
 
   if (gsc === "no") {
     score -= 8;
-    criticalIssues.push("Google Search Console aktif görünmüyor. Teknik karar için veri tabanı eksik kalıyor.");
+    criticalIssues.push(translate("Search Console etkin değil. Dizine ekleme verisi için site mülkünü doğrulayın.", "Search Console is inactive. Verify your property to get indexing data."));
   }
 
   if (https === "no") {
     score -= 22;
-    criticalIssues.push("HTTPS aktif değil. Bu doğrudan güven ve SEO problemi yaratır.");
+    criticalIssues.push(translate("HTTPS etkin değil. SSL sertifikasını ve HTTP’den HTTPS’ye geçişi kontrol edin.", "HTTPS is inactive. Review the certificate and migration from HTTP to HTTPS."));
   }
 
   if (usesPunycode) {
-    score -= 8;
-    criticalIssues.push("Alan adında punycode görünüyor. Marka güveni ve kullanıcı algısı ayrıca kontrol edilmeli.");
+    visibleNotes.push(translate("Uluslararası alan adının tarayıcıda ve arama sonucunda nasıl yazıldığını kontrol edin.", "Check how the internationalized domain is displayed in browsers and search results."));
   }
 
   if (hostname.includes("-")) {
-    visibleNotes.push("Alan adında tire kullanımı var. Markalaşma ve hatırlanabilirlik tarafı ayrıca değerlendirilmelidir.");
+    visibleNotes.push(translate("Alan adında tire kullanılıyor. Marka adının doğru ve tutarlı yazıldığını kontrol edin.", "The domain contains a hyphen. Check that the brand name appears consistently."));
   }
 
   if (hostname.split(".").length > 3) {
-    visibleNotes.push("Alt alan yapısı karmaşık görünüyor. Teknik yönlendirme zinciri kontrol edilmeli.");
+    visibleNotes.push(translate("Adres birden fazla alt alan içeriyor. İndeks ölçümlerini doğru alt alanla eşleştirin.", "The hostname has several subdomains. Make sure your indexing data covers the right host."));
   }
 
   if (hasPath) {
-    visibleNotes.push("Analize ana alan adı yerine tam URL girildi. Audit tarafında sayfa tipi bazlı ayrı okuma gerekebilir.");
+    visibleNotes.push(translate("Bir sayfa yolu girildi. Ölçümlerin ilgili sayfaya ve siteye ait olduğunu kontrol edin.", "A page path was entered. Check that the measurements refer to the intended page and site."));
   }
 
   if (hostname.length > 28) {
-    visibleNotes.push("Alan adı uzun görünüyor. Arama sonucu tıklanabilirliği ve markalaşma açısından ayrıca değerlendirilmelidir.");
+    visibleNotes.push(translate("Alan adı uzun görünüyor. Marka adının arama sonucunda nasıl göründüğünü inceleyin.", "The hostname is long. Review how the brand name appears in search results."));
   }
 
   score = Math.max(12, Math.min(100, score));
 
-  const summaryValue = score >= 80 ? "Sağlam temel" : score >= 55 ? "Geliştirilebilir yapı" : "Teknik açıklar yüksek";
+  const summaryValue = score >= 80
+    ? translate("Sağlam temel", "Solid foundation")
+    : score >= 55
+      ? translate("Geliştirilebilir yapı", "Room for improvement")
+      : translate("Teknik açıklar yüksek", "Significant technical gaps");
   const summaryClass = score >= 80 ? "is-good" : score >= 55 ? "is-mid" : "is-alert";
 
   if (!criticalIssues.length) {
-    criticalIssues.push("Teknik tarafta açık bir kritik hata sinyali yok; yine de sayfa tipi bazlı audit ayrı okunabilir.");
+    criticalIssues.push(translate("Girilen ölçümlerde öncelikli bir açık görünmüyor. Önemli şablonları tek tek kontrol edin.", "The inputs show no urgent gaps. Review each of your main templates individually."));
   }
 
   return {
     summaryValue,
     summaryClass,
-    intro: `${hostname} için oluşturulan teknik hazırlık skoru ${formatNumber(score, 0)}/100 seviyesinde. Bu skor tarama, hız ve görünürlük sinyallerinin birleşimidir.`,
+    intro: translate(`${hostname} için teknik hazırlık puanı ${formatNumber(score, 0)}/100. Puan, girdiğiniz ölçümlerden hesaplanır.`, `Technical SEO readiness for ${hostname} is ${formatNumber(score, 0)}/100 based on the measurements you entered.`),
     metrics: [
-      { label: "SEO hazırlık skoru", value: `${formatNumber(score, 0)} / 100` },
-      { label: "Mobil yüklenme", value: `${formatNumber(loadTime, 1)} sn` },
-      { label: "Meta kapsama", value: `%${formatNumber(titleCoverage, 0)}` },
-      { label: "İndeks sağlığı", value: indexedPages > 0 ? `%${formatNumber(indexHealth, 0)}` : "Veri yok" },
+      { label: translate("Teknik SEO puanı", "Technical SEO score"), value: `${formatNumber(score, 0)} / 100` },
+      { label: translate("Mobil yüklenme", "Mobile load time"), value: `${formatNumber(loadTime, 1)} ${translate("sn", "s")}` },
+      { label: translate("Meta kapsama", "Metadata coverage"), value: new Intl.NumberFormat(isEnglish ? "en" : "tr-TR", { style: "percent" }).format(titleCoverage / 100) },
+      { label: translate("İndeksli sayfa", "Indexed pages"), value: formatNumber(indexedPages, 0) },
+      { label: translate("Kırık sayfa / hata", "Broken URLs / errors"), value: formatNumber(brokenPages, 0) },
     ],
     visibleItems: visibleNotes.slice(0, 4),
-    lockedItems: criticalIssues.slice(0, 5),
+    lockedItems: criticalIssues,
   };
 };
 
 const analyzeSeo = (result) => {
   const state = getSeoState();
 
-  if (!state) {
-    renderToolResult({
-      container: result,
-      summaryLabel: "Durum",
-      summaryValue: "Analiz için veri bekleniyor",
-      summaryClass: "is-mid",
-      intro: "En az site adresi ve mobil yüklenme süresi alanlarını doldurun. Diğer alanlar teknik önceliklendirmeyi keskinleştirir.",
-      metrics: [],
-      visibleTitle: "Bu araç ne yapar?",
-      visibleItems: ["Teknik SEO hazırlık skoru üretir.", "Hız ve kapsama açıklarını işaret eder.", "Audit öncesi öncelik alanı çıkarır."],
-      lockedTitle: "Kilitli audit katmanı",
-      lockedItems: ["Kritik 5 teknik hata", "Sayfa tipi bazlı öncelik sırası", "İlk 30 günlük audit yol haritası"],
-      ctaLabel: "SEO Danışmanlığı",
-      ctaText: "Site verisini girdikten sonra kritik açık listesi ve audit CTA'sı açılır.",
-      ctaHref: "index.html#iletisim",
-    });
-    return;
-  }
-
   renderToolResult({
     container: result,
-    summaryLabel: "Teknik görünüm",
+    summaryLabel: translate("Teknik görünüm", "Technical overview"),
     summaryValue: state.summaryValue,
     summaryClass: state.summaryClass,
     intro: state.intro,
     metrics: state.metrics,
-    visibleTitle: "Açık görünen sinyaller",
+    visibleTitle: translate("Ölçüm notları", "Observations"),
     visibleItems: state.visibleItems,
-    lockedTitle: "Blur altında kalan kritik 5 hata",
+    lockedTitle: translate("Öncelikli kontroller", "Checks to prioritize"),
     lockedItems: state.lockedItems,
-    ctaLabel: "SEO Audit / Teknik Danışmanlık",
-    ctaText: "Tam teknik audit ile bu açıkların sıralama ve dönüşüm etkisini birlikte netleştiriyoruz.",
-    ctaHref: "index.html#iletisim",
+    publicDetails: true,
+    ctaLabel: translate("Teknik SEO danışmanlığı", "Technical SEO consulting"),
+    ctaText: translate("Sayfa bazlı denetim ve uygulama desteği için hizmet kapsamını inceleyin.", "Explore the service for a page-by-page audit and implementation support."),
+    ctaHref: translate("seo-geo-danismanligi.html", "seo-geo-danismanligi-en.html"),
   });
 };
 
@@ -981,23 +996,12 @@ const analyzeAcademy = (result) => {
 };
 
 const getCyberState = () => {
-  const rawUrl = getValue("cyberUrl").trim();
-  if (!rawUrl) {
-    return null;
-  }
+  const parsedUrl = parseWebAddress(getValue("cyberUrl"));
 
   const payment = getNumericValue("cyberPayment");
   const whatsapp = getNumericValue("cyberWhatsapp");
   const docs = getNumericValue("cyberDocs");
   const urgency = getNumericValue("cyberUrgency");
-
-  let parsedUrl;
-  try {
-    const normalized = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
-    parsedUrl = new URL(normalized);
-  } catch (_error) {
-    return { invalid: true };
-  }
 
   let risk = payment + whatsapp + docs + urgency;
   const visibleNotes = [];
@@ -1113,44 +1117,6 @@ const getCyberState = () => {
 const analyzeCyber = (result) => {
   const state = getCyberState();
 
-  if (!state) {
-    renderToolResult({
-      container: result,
-      summaryLabel: "Durum",
-      summaryValue: "Link bekleniyor",
-      summaryClass: "is-mid",
-      intro: "URL girmeden siber ön analiz üretilemez. İsterseniz ödeme, belge veya baskı dili gibi alanları da doldurarak skoru netleştirin.",
-      metrics: [],
-      visibleTitle: "Bu araç neyi okur?",
-      visibleItems: ["URL yapısını", "Ödeme ve belge taleplerini", "Baskı ve yönlendirme sinyallerini"],
-      lockedTitle: "Kilitli teknik katman",
-      lockedItems: ["Detaylı port görünürlüğü", "Altyapı anomali işaretleri", "Vaka bazlı uzman yorumu"],
-      ctaLabel: "Lumina Siber",
-      ctaText: "Linki girdikten sonra detaylı yönlendirme katmanı açılır.",
-      ctaHref: "iletisim.html",
-    });
-    return;
-  }
-
-  if (state.invalid) {
-    renderToolResult({
-      container: result,
-      summaryLabel: "Durum",
-      summaryValue: "Geçersiz URL",
-      summaryClass: "is-alert",
-      intro: "Analiz için geçerli bir link formatı girin. Gerekirse başına https:// ekleyin.",
-      metrics: [],
-      visibleTitle: "Örnek formatlar",
-      visibleItems: ["https://ornek.com", "ornek.com/urun", "bit.ly/ornek-link"],
-      lockedTitle: "Kilitli teknik katman",
-      lockedItems: ["Hostname çözümleme", "Yönlendirme sinyal analizi", "Davranışsal risk katmanı"],
-      ctaLabel: "Lumina Siber",
-      ctaText: "Geçerli bir link girildiğinde ileri risk sinyalleri hesaplanır.",
-      ctaHref: "iletisim.html",
-    });
-    return;
-  }
-
   renderToolResult({
     container: result,
     summaryLabel: "Risk özeti",
@@ -1169,39 +1135,26 @@ const analyzeCyber = (result) => {
 };
 
 const getDiscountState = () => {
-  const originalPrice = getNumericValue("discountOriginalPrice");
-  const salePrice = getNumericValue("discountSalePrice");
-  const percent = getNumericValue("discountPercent");
-
-  if (originalPrice <= 0 && salePrice <= 0 && percent <= 0) {
+  const original = getValue("discountOriginalPrice");
+  const sale = getValue("discountSalePrice");
+  const rate = getValue("discountPercent");
+  if ([original, sale, rate].filter(Boolean).length < 2) {
     return null;
   }
 
-  let basePrice = originalPrice;
-  let discountedPrice = salePrice;
-  let discountPercent = percent;
-
-  if (basePrice > 0 && discountPercent > 0 && discountedPrice <= 0) {
-    discountedPrice = basePrice * (1 - discountPercent / 100);
-  } else if (discountedPrice > 0 && discountPercent > 0 && basePrice <= 0 && discountPercent < 100) {
-    basePrice = discountedPrice / (1 - discountPercent / 100);
-  } else if (basePrice > 0 && discountedPrice > 0 && discountPercent <= 0 && discountedPrice <= basePrice) {
-    discountPercent = ((basePrice - discountedPrice) / basePrice) * 100;
-  } else if (basePrice > 0 && discountedPrice > 0 && discountPercent > 0) {
-    discountPercent = ((basePrice - discountedPrice) / basePrice) * 100;
-  } else {
+  const discountFactor = 1 - Number(rate) / 100;
+  const basePrice = original ? Number(original) : Number(sale) / discountFactor;
+  const discountedPrice = sale ? Number(sale) : basePrice * discountFactor;
+  if (basePrice <= 0 || discountedPrice > basePrice || !Number.isFinite(basePrice)) {
     return { invalid: true };
   }
-
-  if (!Number.isFinite(basePrice) || !Number.isFinite(discountedPrice) || !Number.isFinite(discountPercent) || basePrice <= 0 || discountedPrice < 0) {
-    return { invalid: true };
-  }
+  const discountPercent = ((basePrice - discountedPrice) / basePrice) * 100;
 
   const savings = basePrice - discountedPrice;
   const calculationMode =
-    originalPrice <= 0
+    !original
       ? "İndirimliden indirimsiz fiyat"
-      : salePrice <= 0
+      : !sale
       ? "İndirimsizden indirimli fiyat"
       : "İki fiyat arasından oran";
 
@@ -1221,9 +1174,9 @@ const getDiscountState = () => {
       discountPercent >= 40
         ? "Kampanya algısı güçlü görünüyor; marj tarafını ayrıca kontrol etmek gerekir."
         : "Fiyat farkı kullanıcıya görünür, ancak teklif mesajı ile desteklenirse daha iyi çalışır.",
-      originalPrice <= 0
+      !original
         ? "İndirimli fiyattan indirimsiz fiyat geriye doğru hesaplandı."
-        : salePrice <= 0
+        : !sale
         ? "İndirimsiz fiyat ve oran üzerinden yeni fiyat hesaplandı."
         : "İki fiyat üzerinden indirim oranı netleşti.",
     ],
@@ -1235,60 +1188,14 @@ const getDiscountState = () => {
   };
 };
 
-const analyzeDiscount = (result) => {
+const analyzeDiscount = (result, showError) => {
   const state = getDiscountState();
-
   if (!state) {
-    renderToolResult({
-      container: result,
-      summaryLabel: "Durum",
-      summaryValue: "Hesap için veri bekleniyor",
-      summaryClass: "is-mid",
-      intro: "İndirimsiz fiyat, indirimli fiyat veya indirim oranı alanlarından en az ikisini doldurun. Araç eksik üçüncü değeri hesaplar.",
-      metrics: [],
-      visibleTitle: "Ne hesaplar?",
-      visibleItems: [
-        "İndirimsiz fiyattan indirimli fiyatı",
-        "İndirimli fiyattan eski fiyatı",
-        "İki fiyat arasındaki indirim oranını",
-      ],
-      lockedTitle: "Kilitli kampanya yorumu",
-      lockedItems: [
-        "Marj baskısı yorumu",
-        "Psikolojik fiyat eşiği",
-        "Teklif metni önerisi",
-      ],
-      ctaLabel: "Lumina Danışmanlık",
-      ctaText: "Hesap sonucunu kampanya kurgusuna çevirmek için danışmanlık katmanına geçebilirsiniz.",
-      ctaHref: "index.html#iletisim",
-    });
+    showError(isEnglish ? "Enter any two of the three values to calculate the discount." : "İndirim hesabı için üç alandan en az ikisini doldurun.");
     return;
   }
-
   if (state.invalid) {
-    renderToolResult({
-      container: result,
-      summaryLabel: "Durum",
-      summaryValue: "Geçersiz kombinasyon",
-      summaryClass: "is-alert",
-      intro: "Lütfen anlamlı bir hesap kombinasyonu girin. İndirimli fiyat, indirimsiz fiyattan yüksek olamaz ve oran %100'e ulaşamaz.",
-      metrics: [],
-      visibleTitle: "Geçerli örnekler",
-      visibleItems: [
-        "1.200 TL + %25",
-        "1.200 TL + 899 TL",
-        "899 TL + %25",
-      ],
-      lockedTitle: "Kilitli kampanya yorumu",
-      lockedItems: [
-        "Marj baskısı yorumu",
-        "Fiyat eşiği analizi",
-        "Teklif metni önerisi",
-      ],
-      ctaLabel: "Lumina Danışmanlık",
-      ctaText: "Geçerli fiyat kombinasyonu girildiğinde kampanya çıktısı açılır.",
-      ctaHref: "index.html#iletisim",
-    });
+    showError(isEnglish ? "The original price must be positive and the sale price cannot exceed it." : "İndirimsiz fiyat sıfırdan büyük olmalı. İndirimli fiyat bu tutarı aşamaz.", "discountSalePrice");
     return;
   }
 
@@ -1314,10 +1221,6 @@ const getPercentageState = () => {
   const valueA = getNumericValue("percentageValueA");
   const valueB = getNumericValue("percentageValueB");
   const direction = getValue("percentageDirection") || "increase";
-
-  if (valueA <= 0 || valueB <= 0) {
-    return null;
-  }
 
   if (mode === "part") {
     const result = (valueA * valueB) / 100;
@@ -1346,7 +1249,7 @@ const getPercentageState = () => {
   }
 
   if (mode === "ratio") {
-    const result = valueB === 0 ? 0 : (valueA / valueB) * 100;
+    const result = (valueA / valueB) * 100;
     return {
       summaryValue: "Oran hesabı hazır",
       summaryClass: result <= 100 ? "is-good" : "is-mid",
@@ -1398,35 +1301,13 @@ const getPercentageState = () => {
   };
 };
 
-const analyzePercentage = (result) => {
-  const state = getPercentageState();
-
-  if (!state) {
-    renderToolResult({
-      container: result,
-      summaryLabel: "Durum",
-      summaryValue: "Veri bekleniyor",
-      summaryClass: "is-mid",
-      intro: "Yüzde hesabı için iki alan doldurun. Araç; bir sayının yüzdesi, oran veya artış-azalış hesabını yapar.",
-      metrics: [],
-      visibleTitle: "Ne hesaplar?",
-      visibleItems: [
-        "Bir sayının yüzdesini bulur.",
-        "Bir sayının diğer sayının yüzde kaçı olduğunu hesaplar.",
-        "Yüzde artış ve azalış sonucunu netleştirir.",
-      ],
-      lockedTitle: "Kilitli yorum katmanı",
-      lockedItems: [
-        "Fiyatlama ve teklif etkisi",
-        "Hedef tamamlama yorumu",
-        "Psikolojik eşik kontrolü",
-      ],
-      ctaLabel: "Lumina Danışmanlık",
-      ctaText: "Yüzde sonucu ticari bir karara dönüşecekse detaylı yorum katmanına geçilebilir.",
-      ctaHref: "index.html#iletisim",
-    });
+const analyzePercentage = (result, showError) => {
+  if (getValue("percentageMode") === "ratio" && getNumericValue("percentageValueB") === 0) {
+    showError(isEnglish ? "The second number must be greater than zero in ratio mode." : "Oran hesabında ikinci sayı sıfırdan büyük olmalı.", "percentageValueB");
     return;
   }
+
+  const state = getPercentageState();
 
   renderToolResult({
     container: result,
@@ -1449,10 +1330,6 @@ const getVatState = () => {
   const mode = getValue("vatMode") || "net-to-gross";
   const amount = getNumericValue("vatAmount");
   const rate = getNumericValue("vatRate");
-
-  if (amount <= 0 || rate <= 0) {
-    return null;
-  }
 
   let netAmount = amount;
   let grossAmount = amount;
@@ -1496,33 +1373,6 @@ const getVatState = () => {
 const analyzeVat = (result) => {
   const state = getVatState();
 
-  if (!state) {
-    renderToolResult({
-      container: result,
-      summaryLabel: "Durum",
-      summaryValue: "Veri bekleniyor",
-      summaryClass: "is-mid",
-      intro: "KDV hariç ya da KDV dahil tutarı ve KDV oranını girin. Araç net, vergi ve brüt tutarı otomatik hesaplar.",
-      metrics: [],
-      visibleTitle: "Ne hesaplar?",
-      visibleItems: [
-        "KDV hariçten KDV dahil tutarı",
-        "KDV dahil tutarın vergi kırılımını",
-        "Net, KDV ve toplam tutarı birlikte",
-      ],
-      lockedTitle: "Kilitli yorum katmanı",
-      lockedItems: [
-        "Fiyat algısı yorumu",
-        "Marj etkisi analizi",
-        "Teklif kurgusu önerisi",
-      ],
-      ctaLabel: "Lumina Danışmanlık",
-      ctaText: "KDV sonucunu teklif ve satış kararına çevirmek için detaylı katman açılabilir.",
-      ctaHref: "index.html#iletisim",
-    });
-    return;
-  }
-
   renderToolResult({
     container: result,
     summaryLabel: "Vergi özeti",
@@ -1544,10 +1394,6 @@ const getMarginState = () => {
   const salePrice = getNumericValue("marginSalePrice");
   const costPrice = getNumericValue("marginCostPrice");
   const extraCost = getNumericValue("marginExtraCost");
-
-  if (salePrice <= 0 || costPrice <= 0) {
-    return null;
-  }
 
   const totalCost = costPrice + extraCost;
   const profit = salePrice - totalCost;
@@ -1588,33 +1434,6 @@ const getMarginState = () => {
 const analyzeMargin = (result) => {
   const state = getMarginState();
 
-  if (!state) {
-    renderToolResult({
-      container: result,
-      summaryLabel: "Durum",
-      summaryValue: "Veri bekleniyor",
-      summaryClass: "is-mid",
-      intro: "Satış fiyatı ve maliyeti girin. Araç; birim kâr, kâr marjı ve markup hesabını birlikte yapar.",
-      metrics: [],
-      visibleTitle: "Ne hesaplar?",
-      visibleItems: [
-        "Birim kâr tutarını",
-        "Kâr marjı yüzdesini",
-        "Markup oranını",
-      ],
-      lockedTitle: "Kilitli yorum katmanı",
-      lockedItems: [
-        "Reklam maliyeti etkisi",
-        "Fiyat eşiği yorumu",
-        "Büyüme uygunluğu analizi",
-      ],
-      ctaLabel: "E-Ticaret Danışmanlığı",
-      ctaText: "Marj hesabını ürün ve reklam kararına çevirmek için detaylı katman açılabilir.",
-      ctaHref: "index.html#iletisim",
-    });
-    return;
-  }
-
   renderToolResult({
     container: result,
     summaryLabel: "Marj özeti",
@@ -1636,10 +1455,6 @@ const getCommissionState = () => {
   const saleAmount = getNumericValue("commissionSaleAmount");
   const rate = getNumericValue("commissionRate");
   const fixedFee = getNumericValue("commissionFixedFee");
-
-  if (saleAmount <= 0 || rate <= 0) {
-    return null;
-  }
 
   const commissionAmount = saleAmount * (rate / 100) + fixedFee;
   const netAmount = saleAmount - commissionAmount;
@@ -1674,33 +1489,6 @@ const getCommissionState = () => {
 
 const analyzeCommission = (result) => {
   const state = getCommissionState();
-
-  if (!state) {
-    renderToolResult({
-      container: result,
-      summaryLabel: "Durum",
-      summaryValue: "Veri bekleniyor",
-      summaryClass: "is-mid",
-      intro: "Satış tutarı ve komisyon oranını girin. Sabit kesinti varsa ekleyin; araç net elinize kalan tutarı hesaplar.",
-      metrics: [],
-      visibleTitle: "Ne hesaplar?",
-      visibleItems: [
-        "Toplam komisyon kesintisini",
-        "Net elinize kalan tutarı",
-        "Efektif komisyon oranını",
-      ],
-      lockedTitle: "Kilitli yorum katmanı",
-      lockedItems: [
-        "Net marj yorumu",
-        "Kanal karşılaştırması",
-        "Fiyat revizyon önerisi",
-      ],
-      ctaLabel: "Lumina Danışmanlık",
-      ctaText: "Komisyon yükünü fiyat ve kanal stratejisine çevirmek için detaylı katman açılabilir.",
-      ctaHref: "index.html#iletisim",
-    });
-    return;
-  }
 
   renderToolResult({
     container: result,
@@ -1798,8 +1586,7 @@ const attachEtsyManualForm = () => {
       return;
     }
 
-    if (!form.checkValidity()) {
-      form.reportValidity();
+    if (!validateToolForm(form, result)) {
       return;
     }
 
@@ -1884,15 +1671,15 @@ const attachEtsyManualForm = () => {
 
 attachEtsyManualForm();
 
-attachToolAction("roasAnalyzeBtn", "roasResult", "Karlılık analizi hazırlanıyor", analyzeRoas);
-attachToolAction("seoAnalyzeBtn", "seoResult", "Teknik SEO taraması hazırlanıyor", analyzeSeo);
-attachToolAction("academyAnalyzeBtn", "academyResult", "Seviye testi yorumlanıyor", analyzeAcademy);
-attachToolAction("cyberAnalyzeBtn", "cyberResult", "Risk sinyalleri taranıyor", analyzeCyber);
-attachToolAction("discountAnalyzeBtn", "discountResult", "İndirim hesabı hazırlanıyor", analyzeDiscount);
-attachToolAction("percentageAnalyzeBtn", "percentageResult", "Yüzde hesabı hazırlanıyor", analyzePercentage);
-attachToolAction("vatAnalyzeBtn", "vatResult", "KDV hesabı hazırlanıyor", analyzeVat);
-attachToolAction("marginAnalyzeBtn", "marginResult", "Kâr marjı hesabı hazırlanıyor", analyzeMargin);
-attachToolAction("commissionAnalyzeBtn", "commissionResult", "Komisyon hesabı hazırlanıyor", analyzeCommission);
+attachToolAction("roasAnalyzeBtn", "roasResult", analyzeRoas);
+attachToolAction("seoAnalyzeBtn", "seoResult", analyzeSeo);
+attachToolAction("academyAnalyzeBtn", "academyResult", analyzeAcademy);
+attachToolAction("cyberAnalyzeBtn", "cyberResult", analyzeCyber);
+attachToolAction("discountAnalyzeBtn", "discountResult", analyzeDiscount);
+attachToolAction("percentageAnalyzeBtn", "percentageResult", analyzePercentage);
+attachToolAction("vatAnalyzeBtn", "vatResult", analyzeVat);
+attachToolAction("marginAnalyzeBtn", "marginResult", analyzeMargin);
+attachToolAction("commissionAnalyzeBtn", "commissionResult", analyzeCommission);
 
 (() => {
   if (!document.body || document.querySelector("[data-lumina-whatsapp-widget]")) {
@@ -2152,5 +1939,4 @@ attachToolAction("commissionAnalyzeBtn", "commissionResult", "Komisyon hesabı h
 
   showCategoryQuestion();
 })();
-
-
+})();

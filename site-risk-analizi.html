@@ -23,7 +23,7 @@
   <meta name="twitter:image" content="https://luminadigitale.com/assets/images/brand-mark.svg" />
   <link rel="icon" type="image/svg+xml" href="assets/images/brand-mark.svg" />
   <link rel="manifest" href="site.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=20261009-05" />
+  <link rel="stylesheet" href="style.css?v=20261218-1" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -48,9 +48,12 @@
   <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2945635578979261&ev=PageView&noscript=1" /></noscript>
   <header class="site-header">
     <div class="container nav">
-      <a class="brand" href="araclar.html" aria-label="Lumina Lab ana sayfa">
-        <span class="brand-mark"><img src="assets/images/brand-mark.svg" alt="Lumina Lab logo" width="48" height="48" /></span>
-        <span class="brand-copy"><strong>Lumina</strong><span>Lab</span></span>
+      <a class="brand" href="siber.html" aria-label="Lumina Siber ana sayfa">
+        <span class="brand-mark"><img src="assets/images/brand-mark.svg" alt="Lumina logo" width="48" height="48" /></span>
+        <span class="brand-copy">
+          <strong>Lumina</strong>
+          <span>Siber</span>
+        </span>
       </a>
       <button class="menu-toggle" id="menuToggle" aria-label="Menüyü aç" aria-expanded="false" aria-controls="navLinks">
         <span></span><span></span><span></span>
@@ -93,10 +96,10 @@
     <section class="section section-soft">
       <div class="container">
         <div class="conversion-tool-shell reveal is-visible">
-          <div class="conversion-tool-form">
+          <form class="conversion-tool-form" id="cyberToolForm" novalidate>
             <div class="conversion-tool-badge">Şüpheli site / link / ödeme öncesi kontrol</div>
             <label for="cyberUrl">Kontrol edilecek link</label>
-            <input id="cyberUrl" type="text" placeholder="Örn: https://example.com" />
+            <input id="cyberUrl" type="text" placeholder="Örn: https://example.com" required data-web-address inputmode="url" spellcheck="false" />
             <label for="cyberPayment">Site veya mesaj sizden ödeme istiyor mu</label>
             <select id="cyberPayment"><option value="0">Hayır</option><option value="2">Emin değilim</option><option value="4">Evet</option></select>
             <label for="cyberWhatsapp">WhatsApp / DM / Telegram yönlendirmesi var mı</label>
@@ -105,9 +108,10 @@
             <select id="cyberDocs"><option value="0">Hayır</option><option value="3">Evet</option></select>
             <label for="cyberUrgency">Mesaj dili acele / korku / baskı içeriyor mu</label>
             <select id="cyberUrgency"><option value="0">Hayır</option><option value="2">Biraz</option><option value="4">Evet</option></select>
-            <button class="btn btn-primary" type="button" id="cyberAnalyzeBtn">Risk Sinyallerini Tara</button>
-          </div>
-          <div class="conversion-tool-result hidden" id="cyberResult"></div>
+            <p class="tool-form-error" id="cyberToolForm-error" role="alert"></p>
+            <button class="btn btn-primary" type="submit" id="cyberAnalyzeBtn">Risk Sinyallerini Tara</button>
+          </form>
+          <div class="conversion-tool-result hidden" id="cyberResult" tabindex="-1" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -150,13 +154,13 @@
 <li><a href="link-kontrolu.html">Bağlantı &amp; Link Kontrolü</a></li>
 <li><a href="parola-araclari.html">Parola Güvenlik Araçları</a></li>
 <li><a href="site-risk-analizi.html">Site Risk Analizi</a></li>
-<li><a href="siber.html#hizmetler">Siber Hizmetlerimiz</a></li>
+<li><a href="hizmetler.html">Siber Hizmetlerimiz</a></li>
 </ul>
 </div>
 <div>
 <h4>İletişim</h4>
 <p><a href="mailto:iletisim@luminadigitale.com">iletisim@luminadigitale.com</a></p>
-<p><a href="siber.html#iletisim">Hızlı İnceleme Talep Edin</a></p>
+<p><a href="iletisim.html">Hızlı İnceleme Talep Edin</a></p>
 <p><a href="politikalar.html">Yasal ve Uyum</a></p>
 <p><a href="https://www.instagram.com/luminadigitale" rel="noreferrer" target="_blank">Instagram @luminadigitale</a></p>
 </div>
@@ -169,7 +173,7 @@
   <script src="ui-shell.js" defer></script>
   <script src="script.js" defer></script>
   <script src="formsubmit-endpoints.js" defer></script>
-  <script src="tools.js" defer></script>
+  <script src="tools.js?v=20261218-1" defer></script>
   <a class="lumina-wa-static" data-lumina-whatsapp-widget="true" href="https://api.whatsapp.com/send?phone=905376431123&text=Merhaba%20Lumina%20ekibi%2C%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ile iletisime gec">
     <img src="assets/icons/whatsapp.svg" alt="" width="34" height="34" loading="eager" decoding="async" />
   </a>

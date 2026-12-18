@@ -23,7 +23,7 @@
   <meta name="twitter:image" content="https://luminadigitale.com/assets/images/brand-mark.svg" />
   <link rel="icon" type="image/svg+xml" href="assets/images/brand-mark.svg" />
   <link rel="manifest" href="site.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=20261009-05" />
+  <link rel="stylesheet" href="style.css?v=20261218-1" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -96,17 +96,18 @@
     <section class="section section-soft">
       <div class="container">
         <div class="conversion-tool-shell reveal is-visible">
-          <div class="conversion-tool-form">
+          <form class="conversion-tool-form" id="commissionToolForm" novalidate>
             <div class="conversion-tool-badge">Komisyon ve net tutar hesabı</div>
             <label for="commissionSaleAmount">Satış tutarı (TL)</label>
-            <input id="commissionSaleAmount" type="number" min="0" step="0.01" placeholder="Örn: 3200" />
+            <input id="commissionSaleAmount" type="number" min="0.01" step="0.01" placeholder="Örn: 3200" required />
             <label for="commissionRate">Komisyon oranı (%)</label>
-            <input id="commissionRate" type="number" min="0" step="0.01" placeholder="Örn: 12.5" />
+            <input id="commissionRate" type="number" min="0" step="0.01" placeholder="Örn: 12.5" required />
             <label for="commissionFixedFee">Sabit kesinti (TL)</label>
             <input id="commissionFixedFee" type="number" min="0" step="0.01" placeholder="Örn: 35" />
-            <button class="btn btn-primary" type="button" id="commissionAnalyzeBtn">Komisyonu Hesapla</button>
-          </div>
-          <div class="conversion-tool-result hidden" id="commissionResult"></div>
+            <p class="tool-form-error" id="commissionToolForm-error" role="alert"></p>
+            <button class="btn btn-primary" type="submit" id="commissionAnalyzeBtn">Komisyonu Hesapla</button>
+          </form>
+          <div class="conversion-tool-result hidden" id="commissionResult" tabindex="-1" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -127,42 +128,40 @@
     </section>
   </main>
 
-  <footer class="site-footer consulting-footer">
+  <footer class="site-footer lab-footer">
 <div class="container footer-grid">
 <div>
-<h3>Lumina Digitale</h3>
-<p>Yazılım, otomasyon, e-ticaret ve eğitim. 2024’ten beri işletmelere değer katan dijital çözümler.</p>
+<h3>Lumina Lab</h3>
+<p>Lumina Digitale’in ücretsiz SEO, e-ticaret, pazarlama ve güvenlik araçları.</p>
 </div>
 <div>
 <h4>Lumina Ekosistemi</h4>
 <ul>
-<li><a href="index.html"><strong>Lumina Danışmanlık</strong> — Web, Mobil &amp; E-Ticaret</a></li>
-<li><a href="siber.html"><strong>Lumina Siber</strong> — Şüpheli Site &amp; Risk Analizi</a></li>
-<li><a href="akademi.html"><strong>Lumina Akademi</strong> — Uygulamalı Eğitim &amp; Reklam</a></li>
-<li><a href="danismanlik-hizmetleri.html">Danışmanlık Hizmetlerimiz</a></li>
-<li><a href="araclar.html">Ücretsiz Araçlar</a></li>
+<li><a href="/">Lumina Danışmanlık</a></li>
+<li><a href="siber.html">Lumina Siber</a></li>
+<li><a href="akademi.html">Lumina Akademi</a></li>
 </ul>
 </div>
 <div>
-<h4>Keşfedin</h4>
+<h4>Ücretsiz Araçlar</h4>
 <ul>
-<li><a href="index.html">Ana Sayfa</a></li>
-<li><a href="danismanlik-hizmetleri.html">Hizmetler</a></li>
-<li><a href="referanslar.html">Referanslar</a></li>
-<li><a href="blog.html">Blog Merkezi</a></li>
-<li><a href="index.html#iletisim">İletişime Geç</a></li>
+<li><a href="araclar.html">Ücretsiz araçlar</a></li>
+<li><a href="seo-teknik-analiz.html">Teknik SEO analizi</a></li>
+<li><a href="araclar.html#eticaret">E-ticaret hesaplayıcıları</a></li>
+<li><a href="araclar.html#siber">Güvenlik araçları</a></li>
+<li><a href="dijital-pazarlama-seviye-testi.html">Pazarlama seviye testi</a></li>
 </ul>
 </div>
 <div>
 <h4>İletişim</h4>
 <p><a href="mailto:iletisim@luminadigitale.com">iletisim@luminadigitale.com</a></p>
-<p><a href="index.html#iletisim">Projenizi Konuşalım</a></p>
+<p><a href="iletisim.html">Ekibimizle iletişime geçin</a></p>
 <p><a href="politikalar.html">Yasal ve Uyum</a></p>
 <p><a href="https://www.instagram.com/luminadigitale" rel="noreferrer" target="_blank">Instagram @luminadigitale</a></p>
 </div>
 </div>
 <div class="container footer-bottom">
-<span>Lumina Digitale</span>
+<span>Lumina Lab</span>
 <span>luminadigitale.com</span>
 </div>
 </footer>
@@ -171,7 +170,7 @@
   <script src="ui-shell.js" defer></script>
   <script src="script.js" defer></script>
   <script src="formsubmit-endpoints.js" defer></script>
-  <script src="tools.js" defer></script>
+  <script src="tools.js?v=20261218-1" defer></script>
   <a class="lumina-wa-static" data-lumina-whatsapp-widget="true" href="https://api.whatsapp.com/send?phone=905376431123&text=Merhaba%20Lumina%20ekibi%2C%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ile iletisime gec">
     <img src="assets/icons/whatsapp.svg" alt="" width="34" height="34" loading="eager" decoding="async" />
   </a>

@@ -24,7 +24,7 @@
 <meta content="https://luminadigitale.com/assets/images/brand-mark.svg" name="twitter:image"/>
 <link href="assets/images/brand-mark.svg" rel="icon" type="image/svg+xml"/>
 <link href="site.webmanifest" rel="manifest"/>
-<link href="style.css?v=20261009-05" rel="stylesheet"/>
+<link href="style.css?v=20261218-1" rel="stylesheet"/>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "WebApplication",
@@ -43,13 +43,13 @@
 <link rel="alternate" hreflang="en" href="https://luminadigitale.com/dijital-pazarlama-seviye-testi-en.html" />
 <link rel="alternate" hreflang="x-default" href="https://luminadigitale.com/dijital-pazarlama-seviye-testi.html" />
 </head>
-<body class="tools-page">
+<body class="tools-page academy-page">
 <noscript><img height="1" src="https://www.facebook.com/tr?id=2945635578979261&amp;ev=PageView&amp;noscript=1" style="display:none" width="1"/></noscript>
 <header class="site-header">
 <div class="container nav">
-<a aria-label="Lumina Lab home page" class="brand" href="araclar-en.html">
-<span class="brand-mark"><img alt="Lumina Lab logo" height="48" src="assets/images/brand-mark.svg" width="48"/></span>
-<span class="brand-copy"><strong>Lumina</strong><span>laboratory</span></span>
+<a aria-label="Lumina Academy home page" class="brand" href="akademi-en.html">
+<span class="brand-mark"><img alt="Lumina Academy logo" height="48" src="assets/images/site-akademi.svg?v=20260310-02" width="48"/></span>
+<span class="brand-copy"><strong>Lumina</strong><span>Academy</span></span>
 </a>
 <button aria-controls="navLinks" aria-expanded="false" aria-label="open menu" class="menu-toggle" id="menuToggle">
 <span></span><span></span><span></span>
@@ -91,70 +91,71 @@
 <section class="section section-soft">
 <div class="container">
 <div class="conversion-tool-shell reveal is-visible">
-<div class="conversion-tool-form">
+<form class="conversion-tool-form" id="academyToolForm" novalidate>
 <div class="conversion-tool-badge">Etsy / Shopify / Meta Ads / Google Ads</div>
 <label for="academyStoreStage">Your store or project level</label>
-<select id="academyStoreStage"><option value="0">I haven't started yet</option><option value="2">I'm in the installation phase</option><option value="4">There are active sales / campaigns</option></select>
+<select id="academyStoreStage" required><option value="">Select an answer</option><option value="0">I haven't started yet</option><option value="2">I'm in the installation phase</option><option value="4">There are active sales / campaigns</option></select>
 <label for="academyAds">Your ad panel usage level</label>
-<select id="academyAds"><option value="0">never used</option><option value="2">I can open a basic campaign</option><option value="4">I read reports and optimize</option></select>
+<select id="academyAds" required><option value="">Select an answer</option><option value="0">never used</option><option value="2">I can open a basic campaign</option><option value="4">I read reports and optimize</option></select>
 <label for="academyAnalytics">Analytics / measurement side</label>
-<select id="academyAnalytics"><option value="0">Not installed / I'm not looking</option><option value="2">I track key metrics</option><option value="4">I read conversion metrics regularly</option></select>
+<select id="academyAnalytics" required><option value="">Select an answer</option><option value="0">Not installed / I'm not looking</option><option value="2">I track key metrics</option><option value="4">I read conversion metrics regularly</option></select>
 <label for="academyCreative">Content and creative production</label>
-<select id="academyCreative"><option value="0">I don't know where to start</option><option value="2">I can extract basic content</option><option value="4">I can build a testable creative system</option></select>
+<select id="academyCreative" required><option value="">Select an answer</option><option value="0">I don't know where to start</option><option value="2">I can extract basic content</option><option value="4">I can build a testable creative system</option></select>
 <label for="academyCatalog">Your product/catalog layout</label>
-<select id="academyCatalog"><option value="0">Disorganized or not ready</option><option value="2">There is basic order</option><option value="4">Category, offer and profit logic settled</option></select>
+<select id="academyCatalog" required><option value="">Select an answer</option><option value="0">Disorganized or not ready</option><option value="2">There is basic order</option><option value="4">Category, offer and profit logic settled</option></select>
 <label for="academyConsistency">Your regular practice habit</label>
-<select id="academyConsistency"><option value="0">I can't establish continuity</option><option value="2">I apply it sometimes</option><option value="4">I have a weekly schedule</option></select>
-<button class="btn btn-primary" id="academyAnalyzeBtn" type="button">See My Level</button>
-</div>
-<div class="conversion-tool-result hidden" id="academyResult"></div>
+<select id="academyConsistency" required><option value="">Select an answer</option><option value="0">I can't establish continuity</option><option value="2">I apply it sometimes</option><option value="4">I have a weekly schedule</option></select>
+<p class="tool-form-error" id="academyToolForm-error" role="alert"></p>
+<button class="btn btn-primary" id="academyAnalyzeBtn" type="submit">See My Level</button>
+</form>
+<div class="conversion-tool-result hidden" id="academyResult" tabindex="-1" aria-live="polite"></div>
 </div>
 </div>
 </section>
 </main>
-<footer class="site-footer consulting-footer">
-<div class="container footer-grid">
-<div>
-<h3>Lumina Digitale</h3>
-<p>Software, automation, e-commerce and training. Delivering measurable digital value since 2024.</p>
-</div>
-<div>
-<h4>Lumina Ecosystem</h4>
-<ul>
-<li><a href="index-en.html"><strong>Lumina Consulting</strong> — Web, Mobile &amp; E-Commerce</a></li>
-<li><a href="siber-en.html"><strong>Lumina Cyber</strong> — Fraud &amp; Risk Checks</a></li>
-<li><a href="akademi-en.html"><strong>Lumina Academy</strong> — Practical Training</a></li>
-<li><a href="danismanlik-hizmetleri-en.html">Consulting Services</a></li>
-<li><a href="araclar-en.html">Free Digital Tools</a></li>
-</ul>
-</div>
-<div>
-<h4>Explore</h4>
-<ul>
-<li><a href="index-en.html">Home</a></li>
-<li><a href="danismanlik-hizmetleri-en.html">Services</a></li>
-<li><a href="referanslar-en.html">Our Work</a></li>
-<li><a href="blog-en.html">Blog Hub</a></li>
-<li><a href="index-en.html#iletisim">Contact</a></li>
-</ul>
-</div>
-<div>
-<h4>Contact</h4>
-<p><a href="mailto:iletisim@luminadigitale.com">iletisim@luminadigitale.com</a></p>
-<p><a href="index-en.html#iletisim">Discuss Your Project</a></p>
-<p><a href="politikalar-en.html">Legal &amp; Compliance</a></p>
-<p><a href="https://www.instagram.com/luminadigitale" rel="noreferrer" target="_blank">Instagram @luminadigitale</a></p>
-</div>
-</div>
-<div class="container footer-bottom">
-<span>Lumina Digitale</span>
-<span>luminadigitale.com</span>
-</div>
-</footer>
+<footer class="site-footer academy-footer">
+    <div class="container footer-grid">
+      <div>
+        <h3>Lumina Academy</h3>
+        <p>Combining Etsy, Shopify, Meta Ads and Google Ads into one connected learning flow. Practical digital education worldwide.</p>
+      </div>
+      <div>
+        <h4>Lumina Ecosystem</h4>
+        <ul>
+          <li><a href="index-en.html"><strong>Lumina Consulting</strong> — Web &amp; E-Commerce</a></li>
+          <li><a href="siber-en.html"><strong>Lumina Cyber</strong> — Fraud &amp; Risk Checks</a></li>
+          <li><a href="akademi-en.html"><strong>Lumina Academy</strong> — Practical Training</a></li>
+          <li><a href="referanslar-en.html">Our Work &amp; Portfolio</a></li>
+          <li><a href="araclar-en.html#egitim">Free Level Test</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="akademi-egitimleri-en.html">Programmes</a></li>
+          <li><a href="#surec">How It Works</a></li>
+          <li><a href="#sss">FAQ</a></li>
+          <li><a href="#iletisim">Training Request</a></li>
+          <li><a href="blog-en.html">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p><a href="#iletisim">Request form</a></p>
+        <p><a href="iletisim-en.html">Contact hub</a></p>
+        <p><a href="politikalar-en.html">Policies &amp; Legal</a></p>
+        <p><a href="https://www.instagram.com/luminadigitale" target="_blank" rel="noreferrer">Instagram</a></p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>Lumina Academy</span>
+      <span>luminadigitale.com</span>
+    </div>
+  </footer>
 <script defer="" src="ui-shell.js"></script>
 <script defer="" src="script.js"></script>
 <script defer="" src="formsubmit-endpoints.js"></script>
-<script defer="" src="tools.js"></script>
+<script defer="" src="tools.js?v=20261218-1"></script>
 <a aria-label="Contact via WhatsApp" class="lumina-wa-static" data-lumina-whatsapp-widget="true" href="https://api.whatsapp.com/send?phone=905376431123&amp;text=Merhaba%20Lumina%20ekibi%2C%20bilgi%20almak%20istiyorum." rel="noopener noreferrer" target="_blank">
 <img alt="" decoding="async" height="34" loading="eager" src="assets/icons/whatsapp.svg" width="34"/>
 </a>

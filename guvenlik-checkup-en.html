@@ -23,7 +23,7 @@
 <link href="assets/icons/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="assets/icons/apple-touch-icon.svg" rel="apple-touch-icon"/>
 <link href="site.webmanifest" rel="manifest"/>
-<link href="style.css?v=20261009-05" rel="stylesheet"/>
+<link href="style.css?v=20261218-1" rel="stylesheet"/>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -198,8 +198,9 @@
 <option value="2">Yes</option>
 </select>
 <button class="btn btn-primary" type="submit">Calculate My Score</button>
+<p class="tool-form-error" id="checkupForm-error" role="alert"></p>
 </form>
-<div class="result-card hidden" id="checkupResult"></div>
+<div class="result-card hidden" id="checkupResult" aria-live="polite" tabindex="-1"></div>
 </div>
 </section>
 <section class="section">
@@ -241,13 +242,13 @@
 <li><a href="link-kontrolu-en.html">Link &amp; URL Checker</a></li>
 <li><a href="parola-araclari-en.html">Password Tools</a></li>
 <li><a href="site-risk-analizi-en.html">Site Risk Assessment</a></li>
-<li><a href="siber-en.html#hizmetler">Cyber Services</a></li>
+<li><a href="hizmetler-en.html">Cyber Services</a></li>
 </ul>
 </div>
 <div>
 <h4>Contact</h4>
 <p><a href="mailto:iletisim@luminadigitale.com">iletisim@luminadigitale.com</a></p>
-<p><a href="siber-en.html#iletisim">Request Quick Check</a></p>
+<p><a href="iletisim-en.html">Request Quick Check</a></p>
 <p><a href="politikalar-en.html">Policies &amp; Legal</a></p>
 <p><a href="https://www.instagram.com/luminadigitale" rel="noreferrer" target="_blank">Instagram @luminadigitale</a></p>
 </div>
@@ -259,7 +260,7 @@
 </footer>
 <script defer="" src="ui-shell.js"></script>
 <script defer="" src="script.js"></script>
-<script defer="" src="checkup.js"></script>
+<script defer="" src="checkup.js?v=20261218-1"></script>
 <a aria-label="Contact via WhatsApp" class="lumina-wa-static" data-lumina-whatsapp-widget="true" href="https://api.whatsapp.com/send?phone=905376431123&amp;text=Merhaba%20Lumina%20ekibi%2C%20bilgi%20almak%20istiyorum." rel="noopener noreferrer" target="_blank">
 <img alt="" decoding="async" height="34" loading="eager" src="assets/icons/whatsapp.svg" width="34"/>
 </a>

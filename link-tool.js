@@ -1,6 +1,8 @@
 const analyzeUrlBtn = document.getElementById("analyzeUrlBtn");
 const urlInput = document.getElementById("urlInput");
 const urlResult = document.getElementById("urlResult");
+const linkCheckForm = document.getElementById("linkCheckForm");
+const linkCheckEnglish = document.documentElement.lang === "en";
 
 function isIpAddress(hostname) {
   return /^(?:\d{1,3}\.){3}\d{1,3}$/.test(hostname);
@@ -97,6 +99,8 @@ function createLabeledParagraph(label, value) {
 function renderMessage(text) {
   urlResult.classList.remove("hidden");
   urlResult.replaceChildren(createParagraph(text));
+  urlInput.setAttribute("aria-invalid", "true");
+  urlInput.focus();
 }
 
 function renderAnalysis(levelClass, levelText, parsedUrl, analysis) {
@@ -129,12 +133,13 @@ function renderAnalysis(levelClass, levelText, parsedUrl, analysis) {
   );
 }
 
-if (analyzeUrlBtn && urlInput && urlResult) {
-  analyzeUrlBtn.addEventListener("click", () => {
+if (linkCheckForm && analyzeUrlBtn && urlInput && urlResult) {
+  linkCheckForm.addEventListener("submit", (event) => {
+    event.preventDefault();
     const rawValue = urlInput.value.trim();
 
     if (!rawValue) {
-      renderMessage("Lütfen analiz etmek için bir bağlantı girin.");
+      renderMessage(linkCheckEnglish ? "Enter a link to check." : "Kontrol etmek için bir bağlantı girin.");
       return;
     }
 
@@ -145,6 +150,13 @@ if (analyzeUrlBtn && urlInput && urlResult) {
 
     try {
       const parsedUrl = new URL(normalizedUrl);
+      const hostname = parsedUrl.hostname.replace(/\.$/, "");
+      const hasWebHost = hostname.includes(".") || hostname.startsWith("[");
+      if (!hasWebHost || parsedUrl.username || parsedUrl.password) {
+        throw new Error("Invalid web address");
+      }
+
+      urlInput.removeAttribute("aria-invalid");
       const analysis = analyzeUrlStructure(parsedUrl);
 
       let levelClass = "";
@@ -162,8 +174,9 @@ if (analyzeUrlBtn && urlInput && urlResult) {
       }
 
       renderAnalysis(levelClass, levelText, parsedUrl, analysis);
+      urlResult.focus();
     } catch (_error) {
-      renderMessage("Geçerli bir link formatı girin.");
+      renderMessage(linkCheckEnglish ? "Enter a valid HTTP or HTTPS link." : "Geçerli bir HTTP veya HTTPS bağlantısı girin.");
     }
   });
 }

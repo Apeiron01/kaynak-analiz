@@ -23,7 +23,7 @@
   <meta name="twitter:image" content="https://luminadigitale.com/assets/images/brand-mark.svg" />
   <link rel="icon" type="image/svg+xml" href="assets/images/brand-mark.svg" />
   <link rel="manifest" href="site.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=20261009-05" />
+  <link rel="stylesheet" href="style.css?v=20261218-1" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -44,13 +44,13 @@
 <link rel="alternate" hreflang="en" href="https://luminadigitale.com/dijital-pazarlama-seviye-testi-en.html" />
 <link rel="alternate" hreflang="x-default" href="https://luminadigitale.com/dijital-pazarlama-seviye-testi.html" />
 </head>
-<body class="tools-page">
+<body class="tools-page academy-page">
   <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2945635578979261&ev=PageView&noscript=1" /></noscript>
   <header class="site-header">
     <div class="container nav">
-      <a class="brand" href="araclar.html" aria-label="Lumina Lab ana sayfa">
-        <span class="brand-mark"><img src="assets/images/brand-mark.svg" alt="Lumina Lab logo" width="48" height="48" /></span>
-        <span class="brand-copy"><strong>Lumina</strong><span>Lab</span></span>
+      <a class="brand" href="akademi.html" aria-label="Lumina Akademi ana sayfa">
+        <span class="brand-mark"><img src="assets/images/site-akademi.svg?v=20260310-02" alt="Lumina Akademi logo" width="48" height="48" /></span>
+        <span class="brand-copy"><strong>Lumina</strong><span>Akademi</span></span>
       </a>
       <button class="menu-toggle" id="menuToggle" aria-label="Menüyü aç" aria-expanded="false" aria-controls="navLinks">
         <span></span><span></span><span></span>
@@ -93,70 +93,72 @@
     <section class="section section-soft">
       <div class="container">
         <div class="conversion-tool-shell reveal is-visible">
-          <div class="conversion-tool-form">
+          <form class="conversion-tool-form" id="academyToolForm" novalidate>
             <div class="conversion-tool-badge">Etsy / Shopify / Meta Ads / Google Ads</div>
             <label for="academyStoreStage">Mağaza veya proje seviyeniz</label>
-            <select id="academyStoreStage"><option value="0">Henüz başlamadım</option><option value="2">Kurulum aşamasındayım</option><option value="4">Aktif satış / kampanya var</option></select>
+            <select id="academyStoreStage" required><option value="">Bir seçenek seçin</option><option value="0">Henüz başlamadım</option><option value="2">Kurulum aşamasındayım</option><option value="4">Aktif satış / kampanya var</option></select>
             <label for="academyAds">Reklam paneli kullanım seviyeniz</label>
-            <select id="academyAds"><option value="0">Hiç kullanmadım</option><option value="2">Temel kampanya açabiliyorum</option><option value="4">Rapor okuyup optimizasyon yapıyorum</option></select>
+            <select id="academyAds" required><option value="">Bir seçenek seçin</option><option value="0">Hiç kullanmadım</option><option value="2">Temel kampanya açabiliyorum</option><option value="4">Rapor okuyup optimizasyon yapıyorum</option></select>
             <label for="academyAnalytics">Analytics / ölçüm tarafı</label>
-            <select id="academyAnalytics"><option value="0">Kurulu değil / bakmıyorum</option><option value="2">Temel metrikleri takip ediyorum</option><option value="4">Dönüşüm metriklerini düzenli okuyorum</option></select>
+            <select id="academyAnalytics" required><option value="">Bir seçenek seçin</option><option value="0">Kurulu değil / bakmıyorum</option><option value="2">Temel metrikleri takip ediyorum</option><option value="4">Dönüşüm metriklerini düzenli okuyorum</option></select>
             <label for="academyCreative">İçerik ve kreatif üretimi</label>
-            <select id="academyCreative"><option value="0">Nereden başlayacağımı bilmiyorum</option><option value="2">Temel içerik çıkartabiliyorum</option><option value="4">Test edilebilir kreatif sistemi kurabiliyorum</option></select>
+            <select id="academyCreative" required><option value="">Bir seçenek seçin</option><option value="0">Nereden başlayacağımı bilmiyorum</option><option value="2">Temel içerik çıkartabiliyorum</option><option value="4">Test edilebilir kreatif sistemi kurabiliyorum</option></select>
             <label for="academyCatalog">Ürün / katalog düzeniniz</label>
-            <select id="academyCatalog"><option value="0">Düzensiz veya hazır değil</option><option value="2">Temel düzen var</option><option value="4">Kategori, teklif ve kâr mantığı oturdu</option></select>
+            <select id="academyCatalog" required><option value="">Bir seçenek seçin</option><option value="0">Düzensiz veya hazır değil</option><option value="2">Temel düzen var</option><option value="4">Kategori, teklif ve kâr mantığı oturdu</option></select>
             <label for="academyConsistency">Düzenli uygulama alışkanlığınız</label>
-            <select id="academyConsistency"><option value="0">Süreklilik kuramıyorum</option><option value="2">Bazen uyguluyorum</option><option value="4">Haftalık düzenim var</option></select>
-            <button class="btn btn-primary" type="button" id="academyAnalyzeBtn">Seviyemi Gör</button>
-          </div>
-          <div class="conversion-tool-result hidden" id="academyResult"></div>
+            <select id="academyConsistency" required><option value="">Bir seçenek seçin</option><option value="0">Süreklilik kuramıyorum</option><option value="2">Bazen uyguluyorum</option><option value="4">Haftalık düzenim var</option></select>
+            <p class="tool-form-error" id="academyToolForm-error" role="alert"></p>
+            <button class="btn btn-primary" type="submit" id="academyAnalyzeBtn">Seviyemi Gör</button>
+          </form>
+          <div class="conversion-tool-result hidden" id="academyResult" tabindex="-1" aria-live="polite"></div>
         </div>
       </div>
     </section>
   </main>
-  <footer class="site-footer consulting-footer">
-<div class="container footer-grid">
-<div>
-<h3>Lumina Digitale</h3>
-<p>Yazılım, otomasyon, e-ticaret ve eğitim. 2024’ten beri işletmelere değer katan dijital çözümler.</p>
-</div>
-<div>
-<h4>Lumina Ekosistemi</h4>
-<ul>
-<li><a href="index.html"><strong>Lumina Danışmanlık</strong> — Web, Mobil &amp; E-Ticaret</a></li>
-<li><a href="siber.html"><strong>Lumina Siber</strong> — Şüpheli Site &amp; Risk Analizi</a></li>
-<li><a href="akademi.html"><strong>Lumina Akademi</strong> — Uygulamalı Eğitim &amp; Reklam</a></li>
-<li><a href="danismanlik-hizmetleri.html">Danışmanlık Hizmetlerimiz</a></li>
-<li><a href="araclar.html">Ücretsiz Araçlar</a></li>
-</ul>
-</div>
-<div>
-<h4>Keşfedin</h4>
-<ul>
-<li><a href="index.html">Ana Sayfa</a></li>
-<li><a href="danismanlik-hizmetleri.html">Hizmetler</a></li>
-<li><a href="referanslar.html">Referanslar</a></li>
-<li><a href="blog.html">Blog Merkezi</a></li>
-<li><a href="index.html#iletisim">İletişime Geç</a></li>
-</ul>
-</div>
-<div>
-<h4>İletişim</h4>
-<p><a href="mailto:iletisim@luminadigitale.com">iletisim@luminadigitale.com</a></p>
-<p><a href="index.html#iletisim">Projenizi Konuşalım</a></p>
-<p><a href="politikalar.html">Yasal ve Uyum</a></p>
-<p><a href="https://www.instagram.com/luminadigitale" rel="noreferrer" target="_blank">Instagram @luminadigitale</a></p>
-</div>
-</div>
-<div class="container footer-bottom">
-<span>Lumina Digitale</span>
-<span>luminadigitale.com</span>
-</div>
-</footer>
+  <footer class="site-footer academy-footer">
+    <div class="container footer-grid">
+      <div>
+        <h3>Lumina Akademi</h3>
+        <p>Etsy, Shopify, Meta Ads ve Google Ads eğitimlerini tek bir öğrenme akışında birleştiriyoruz. Dünyanın her yerine uygulamalı eğitim veriyoruz.</p>
+      </div>
+      <div>
+        <h4>Lumina Ekosistemi</h4>
+        <ul>
+          <li><a href="index.html"><strong>Lumina Danışmanlık</strong> — Web &amp; E-Ticaret</a></li>
+          <li><a href="siber.html"><strong>Lumina Siber</strong> — Güvenlik &amp; Risk Analizi</a></li>
+          <li><a href="akademi.html"><strong>Lumina Akademi</strong> — Uygulamalı Eğitim</a></li>
+          <li><a href="referanslar.html">Referanslarımız &amp; Projeler</a></li>
+          <li><a href="araclar.html#egitim">Ücretsiz Seviye Testi</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Hızlı Erişim</h4>
+        <ul>
+          <li><a href="akademi-egitimleri.html">Eğitimler</a></li>
+          <li><a href="akademi-egitimleri.html">Program Sayfaları</a></li>
+          <li><a href="#surec">Nasıl Çalışır</a></li>
+          <li><a href="#sss">SSS</a></li>
+          <li><a href="#iletisim">Eğitim Talebi</a></li>
+          <li><a href="blog.html">Blog</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>İletişim</h4>
+        <p><a href="#iletisim">Eğitim talep formu</a></p>
+        <p><a href="iletisim.html">Genel iletişim merkezi</a></p>
+        <p><a href="politikalar.html">Yasal ve uyum</a></p>
+        <p><a href="https://www.instagram.com/luminadigitale" target="_blank" rel="noreferrer">Instagram @luminadigitale</a></p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>Lumina Akademi</span>
+      <span>luminadigitale.com</span>
+    </div>
+  </footer>
   <script src="ui-shell.js" defer></script>
   <script src="script.js" defer></script>
   <script src="formsubmit-endpoints.js" defer></script>
-  <script src="tools.js" defer></script>
+  <script src="tools.js?v=20261218-1" defer></script>
   <a class="lumina-wa-static" data-lumina-whatsapp-widget="true" href="https://api.whatsapp.com/send?phone=905376431123&text=Merhaba%20Lumina%20ekibi%2C%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ile iletisime gec">
     <img src="assets/icons/whatsapp.svg" alt="" width="34" height="34" loading="eager" decoding="async" />
   </a>

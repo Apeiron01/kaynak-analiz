@@ -13969,49 +13969,6 @@ main > .section + .section {
    HEADER CONTROLS SIDE-BY-SIDE ON RIGHT & CTA BUTTON BRAND FIX
    ======================================================== */
 
-/* CTA Box & Primary Action Buttons (Warm Consulting Palette) */
-.cta-box,
-.consulting-page .cta-box {
-  background: #ffffff !important;
-  border: 1px solid rgba(78, 62, 54, 0.16) !important;
-  border-radius: 20px !important;
-  box-shadow: 0 16px 36px rgba(78, 62, 54, 0.08) !important;
-}
-
-.cta-box h2,
-.consulting-page .cta-box h2 {
-  color: #4e3e36 !important;
-}
-
-.cta-box p,
-.consulting-page .cta-box p {
-  color: #6b5750 !important;
-}
-
-.cta-box .btn,
-.cta-box .btn-primary,
-.consulting-page .cta-box .btn-primary,
-.consulting-page .btn-primary {
-  background: #4e3e36 !important;
-  border: 1px solid #4e3e36 !important;
-  color: #fff8f2 !important;
-  box-shadow: 0 10px 20px rgba(78, 62, 54, 0.18) !important;
-}
-
-.cta-box .btn:hover,
-.cta-box .btn:focus-visible,
-.cta-box .btn-primary:hover,
-.cta-box .btn-primary:focus-visible,
-.consulting-page .cta-box .btn-primary:hover,
-.consulting-page .cta-box .btn-primary:focus-visible,
-.consulting-page .btn-primary:hover,
-.consulting-page .btn-primary:focus-visible {
-  background: #382c25 !important;
-  border-color: #382c25 !important;
-  color: #ffffff !important;
-  box-shadow: 0 12px 26px rgba(78, 62, 54, 0.28) !important;
-}
-
 /* ========================================================
    CONSULTING BRAND WARM PALETTE (NO ICE BLUE / NO STARK WHITE)
    ======================================================== */
@@ -14098,7 +14055,6 @@ main > .section + .section {
 }
 
 /* 3. CTA Box (Ne geliştirmek istediğinizi anlatın) */
-.cta-box,
 .consulting-page .cta-box {
   background: #fdf5ec !important;
   border: 1px solid rgba(78, 62, 54, 0.18) !important;
@@ -14106,18 +14062,14 @@ main > .section + .section {
   box-shadow: 0 14px 30px rgba(78, 62, 54, 0.06) !important;
 }
 
-.cta-box h2,
 .consulting-page .cta-box h2 {
   color: #4e3e36 !important;
 }
 
-.cta-box p,
 .consulting-page .cta-box p {
   color: #6b5750 !important;
 }
 
-.cta-box .btn,
-.cta-box .btn-primary,
 .consulting-page .cta-box .btn-primary,
 .consulting-page .btn-primary {
   background: #4e3e36 !important;
@@ -14126,10 +14078,6 @@ main > .section + .section {
   box-shadow: 0 10px 20px rgba(78, 62, 54, 0.18) !important;
 }
 
-.cta-box .btn:hover,
-.cta-box .btn:focus-visible,
-.cta-box .btn-primary:hover,
-.cta-box .btn-primary:focus-visible,
 .consulting-page .cta-box .btn-primary:hover,
 .consulting-page .cta-box .btn-primary:focus-visible,
 .consulting-page .btn-primary:hover,
@@ -14234,3 +14182,90 @@ main > .section + .section {
   }
 }
 
+
+/* Bottom sections use the palette of the page they belong to. */
+.lab-footer {
+  background: #142640;
+  border-top-color: #344964;
+  color: #e3eaf5;
+}
+
+.lab-footer p,
+.lab-footer li,
+.lab-footer a,
+.lab-footer .footer-bottom {
+  color: #e3eaf5;
+}
+
+.lab-footer a:hover,
+.lab-footer a:focus-visible {
+  color: #f5d58c;
+  text-decoration: underline;
+}
+
+.tools-page .cta-box {
+  background: #f8fbff;
+  border-color: #cbd9e9;
+}
+
+.tools-page .cta-box .btn {
+  flex-shrink: 0;
+  max-width: 100%;
+  height: auto;
+  padding-block: 12px;
+  text-align: center;
+}
+
+.academy-page .cta-box {
+  background: #fbf2f0;
+  border-color: #e5c9ca;
+  color: #5b2732;
+}
+
+.tools-page.academy-page {
+  background: #fcf7f6;
+}
+
+.conversion-tool-form [aria-invalid="true"] {
+  border-color: #a51f35;
+}
+
+.tool-form-error {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid #a51f35;
+  border-radius: 6px;
+  background: #fff0f2;
+  color: #83152a;
+}
+
+.tool-form-error:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.conversion-tool-result:focus {
+  outline: none;
+}
+
+.conversion-tool-result {
+  scroll-margin-top: 110px;
+}
+
+.conversion-tool-form :is(input, select) {
+  scroll-margin-block: 110px 24px;
+}
+
+.seo-tool-guide :is(ol, ul) {
+  padding-inline-start: 1.4rem;
+}
+
+.seo-tool-guide li + li {
+  margin-top: 0.65rem;
+}
+
+.seo-tool-guide a {
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}

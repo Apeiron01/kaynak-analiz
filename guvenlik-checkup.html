@@ -25,7 +25,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.svg" />
   <link rel="manifest" href="site.webmanifest" />
-  <link rel="stylesheet" href="style.css?v=20261009-05" />
+  <link rel="stylesheet" href="style.css?v=20261218-1" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -220,9 +220,10 @@
           </select>
 
           <button type="submit" class="btn btn-primary">Skorumu Hesapla</button>
-        </form>
+        <p class="tool-form-error" id="checkupForm-error" role="alert"></p>
+</form>
 
-        <div id="checkupResult" class="result-card hidden"></div>
+        <div id="checkupResult" aria-live="polite" tabindex="-1" class="result-card hidden"></div>
       </div>
     </section>
     <section class="section">
@@ -265,13 +266,13 @@
 <li><a href="link-kontrolu.html">Bağlantı &amp; Link Kontrolü</a></li>
 <li><a href="parola-araclari.html">Parola Güvenlik Araçları</a></li>
 <li><a href="site-risk-analizi.html">Site Risk Analizi</a></li>
-<li><a href="siber.html#hizmetler">Siber Hizmetlerimiz</a></li>
+<li><a href="hizmetler.html">Siber Hizmetlerimiz</a></li>
 </ul>
 </div>
 <div>
 <h4>İletişim</h4>
 <p><a href="mailto:iletisim@luminadigitale.com">iletisim@luminadigitale.com</a></p>
-<p><a href="siber.html#iletisim">Hızlı İnceleme Talep Edin</a></p>
+<p><a href="iletisim.html">Hızlı İnceleme Talep Edin</a></p>
 <p><a href="politikalar.html">Yasal ve Uyum</a></p>
 <p><a href="https://www.instagram.com/luminadigitale" rel="noreferrer" target="_blank">Instagram @luminadigitale</a></p>
 </div>
@@ -284,7 +285,7 @@
 
   <script src="ui-shell.js" defer></script>
   <script src="script.js" defer></script>
-  <script src="checkup.js" defer></script>
+  <script src="checkup.js?v=20261218-1" defer></script>
   <a class="lumina-wa-static" data-lumina-whatsapp-widget="true" href="https://api.whatsapp.com/send?phone=905376431123&text=Merhaba%20Lumina%20ekibi%2C%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp ile iletisime gec">
     <img src="assets/icons/whatsapp.svg" alt="" width="34" height="34" loading="eager" decoding="async" />
   </a>
